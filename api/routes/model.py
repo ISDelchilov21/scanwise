@@ -1,12 +1,13 @@
 import cv2
 import numpy as np
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from fastapi.responses import Response
 
 from src.detection import Detection
+from src.lines import DetectLines
+
 router = APIRouter()
 detector = Detection()
-
+line_detector_ext = DetectLines()
 @router.post("/scan")
 def scan(file: UploadFile = File(...)):
     data = np.frombuffer(file.file.read(), np.uint8)
@@ -15,6 +16,5 @@ def scan(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="File is not an image")
 
     flat = detector.scan(image)
-
-    ok, jpg = cv2.imencode(".jpg", flat)
-    return Response(content=jpg.tobytes(), media_type="image/jpeg")
+    lines = line_detector_ext.det_ext_lines(flat)
+    return {"lines": lines}

@@ -6,4 +6,5 @@ dependencies = [
     "fastapi[standard]>=0.165.1",
     "numpy>=2.5.5",
     "opencv-python-headless>=5.1.0.95",
+    "pytesseract>=0.3.13",
 ]
